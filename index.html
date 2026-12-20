@@ -36,16 +36,32 @@ button{border:0;border-radius:7px;background:var(--blue);color:white;padding:11p
 .footer{text-align:center;color:#153f72;font-style:italic;font-weight:bold;padding:15px}
 #invoicePreview{display:none}
 @media(max-width:600px){header{align-items:flex-start}header img{width:68px;height:66px}.brand .details{font-size:10px}.grid{grid-template-columns:1fr}.wide{grid-column:auto}.signatures{grid-template-columns:1fr}.panel{padding:10px}}
+ .print-meta,.invoice-title{display:none}
 @media print{
- @page{size:A4;margin:9mm}body{background:#fff;color:#123b63;font-size:11px}header{padding:4px 8px;border-bottom-width:3px}header img{width:76px;height:65px}.brand h1{font-size:24px}.brand .details{font-size:10px}
- main{margin:6px auto;padding:0;max-width:none}.panel{box-shadow:none;margin-bottom:7px;padding:8px;border-radius:5px;break-inside:avoid}
- h2{font-size:13px;padding:6px;margin-bottom:7px}.field input,.field select{border:0;padding:2px;background:transparent}
- .no-print{display:none!important}.tablewrap{overflow:visible}table{min-width:0;font-size:10px}th,td{padding:5px}td input{border:0;padding:1px;font-size:10px}
- .grid{gap:5px}.signbox{min-height:85px}.signline{margin-top:45px}.terms{font-size:10px}.footer{padding:6px}
+ @page{size:A4;margin:7mm}
+ body{background:#fff;color:#123b63;font-size:10px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ header{position:relative;z-index:1;padding:3mm 4mm;border:0;border-bottom:4px solid #0873bd;gap:8px;align-items:center}
+ header img{width:92px;height:82px;object-fit:contain}
+ .brand{text-align:left}.brand h1{font-size:29px;letter-spacing:-.5px}.brand .tag{font-size:14px;margin:2px 0}.brand .owner{font-size:12px;padding:3px 12px}.brand .details{font-size:10px;line-height:1.4;margin-top:3px}
+ main{position:relative;z-index:1;margin:0 auto;padding:0 2mm;max-width:none}
+ .paper-frame{position:fixed;inset:1mm;border:6px solid #07549a;border-radius:48% / 5%;pointer-events:none;z-index:0}
+ .paper-frame:before{content:"";position:absolute;inset:-2px;border-top:5px solid #e31d2b;border-bottom:5px solid #e31d2b;border-left:0;border-right:0;border-radius:50% / 8%}
+ .panel{box-shadow:none;margin:0 0 5px;padding:6px;border:1px solid #8bb3d4;border-radius:5px;break-inside:avoid}
+ .invoice-title{display:block;text-align:center;background:#07549a;color:#fff;font-size:21px;font-weight:800;font-style:italic;letter-spacing:.5px;padding:5px 12px;margin:4px 0 6px;border-radius:0 0 28px 28px;border:0}
+ .print-meta{display:grid;grid-template-columns:40% 60%;border:1.5px solid #4386bd;border-radius:6px;margin:0 0 6px;background:#f7fbff;min-height:78px}
+ .print-meta .meta-left{padding:8px 10px;border-right:1.5px solid #4386bd;line-height:2.1}
+ .print-meta .meta-right{padding:6px 10px;line-height:1.65}
+ .print-meta strong{display:inline-block;min-width:100px}.print-meta .value{display:inline-block;border-bottom:1px solid #6386a5;min-width:100px;padding:0 4px;min-height:16px}
+ .print-meta .meta-right .value{width:calc(100% - 115px)}.print-meta .gst-meta[hidden]{display:none}
+ h2{font-size:12px;padding:5px;margin-bottom:5px}.field input,.field select,.field textarea{border:0;padding:1px;background:transparent}
+ .no-print{display:none!important}.tablewrap{overflow:visible}table{min-width:0;font-size:9px;width:100%}th,td{padding:4px 3px}th{background:#d9edff!important}td input{border:0;padding:1px;font-size:9px;min-width:0}
+ td:nth-child(2){min-width:0}td:nth-child(2) input{text-align:left}
+ .grid{gap:4px}.amountwords{min-height:48px;padding:6px 2px}.totals{max-width:100%;font-size:10px}.totals td{padding:4px}.signatures{gap:12px;margin-top:12px}.signbox{min-height:72px;padding:6px;border-style:solid;border-color:#a8c3d9}.signline{margin-top:38px;padding-top:4px}.terms{font-size:9px;line-height:1.45}.footer{padding:5px;font-size:14px}
 }
 </style>
 </head>
 <body>
+<div class="paper-frame" aria-hidden="true"></div>
 <header>
  <img src="logo.png" alt="Sufiya Enterprises logo">
  <div class="brand">
@@ -79,8 +95,23 @@ button{border:0;border-radius:7px;background:var(--blue);color:white;padding:11p
  </div>
 </section>
 
+<div class="invoice-title">TAX INVOICE / CASH MEMO</div>
+<section class="print-meta">
+ <div class="meta-left">
+  <div><strong>Invoice No. :</strong> <span class="value" id="pInvoiceNo"></span></div>
+  <div><strong>Date :</strong> <span class="value" id="pInvoiceDate"></span></div>
+ </div>
+ <div class="meta-right">
+  <div><strong>Customer Name :</strong> <span class="value" id="pCustomerName"></span></div>
+  <div><strong>Address :</strong> <span class="value" id="pCustomerAddress"></span></div>
+  <div><strong>Contact No. :</strong> <span class="value" id="pCustomerPhone"></span></div>
+  <div class="gst-meta" id="pGstMeta" hidden><strong>Customer GSTIN :</strong> <span class="value" id="pCustomerGstin"></span></div>
+  <div class="gst-meta" id="pGstNameMeta" hidden><strong>GST Name :</strong> <span class="value" id="pGstName"></span></div>
+ </div>
+</section>
+
 <section class="panel">
- <h2>TAX INVOICE / CASH MEMO</h2>
+ <h2 class="no-print">TAX INVOICE / CASH MEMO</h2>
  <div class="tablewrap">
  <table id="itemsTable">
   <thead><tr><th>Sl. No.</th><th>Description of Goods / Services</th><th>HSN / SAC Code</th><th>Qty</th><th>Rate (₹)</th><th>Amount (₹)</th></tr></thead>
@@ -141,7 +172,20 @@ $('gstRate').addEventListener('change',calculate);$('customerGstin').addEventLis
 $('addRow').onclick=addRow;$('clearItems').onclick=()=>{$('itemRows').innerHTML='';for(let i=0;i<10;i++)addRow();calculate()};
 $('printBtn').onclick=()=>{if(!$('customerName').value.trim()){if(!confirm('Customer name is blank. Print anyway?'))return}window.print()};
 $('newInvoice').onclick=()=>{if(!confirm('Start a new invoice? Current unsaved details will be cleared.'))return;['customerName','customerPhone','customerAddress','customerGstin','gstRegisteredName'].forEach(id=>$(id).value='');$('gstEnabled').checked=false;$('gstFields').hidden=true;$('invoiceDate').value=today();$('gstStatus').textContent='GSTIN status will appear here.';$('gstStatus').className='status muted';$('itemRows').innerHTML='';for(let i=0;i<10;i++)addRow();nextInvoice();calculate()};
-$('invoiceDate').value=today();nextInvoice();for(let i=0;i<10;i++)addRow();calculate();
+function syncPrintDetails(){
+ const date=$('invoiceDate').value;
+ $('pInvoiceNo').textContent=$('invoiceNo').value;
+ $('pInvoiceDate').textContent=date?new Date(date+'T00:00:00').toLocaleDateString('en-IN') : '';
+ $('pCustomerName').textContent=$('customerName').value;
+ $('pCustomerAddress').textContent=$('customerAddress').value;
+ $('pCustomerPhone').textContent=$('customerPhone').value;
+ const on=$('gstEnabled').checked;
+ $('pGstMeta').hidden=!on;$('pGstNameMeta').hidden=!on||!$('gstRegisteredName').value.trim();
+ $('pCustomerGstin').textContent=$('customerGstin').value;
+ $('pGstName').textContent=$('gstRegisteredName').value;
+}
+window.addEventListener('beforeprint',syncPrintDetails);
+$('invoiceDate').value=today();nextInvoice();for(let i=0;i<10;i++)addRow();calculate();syncPrintDetails();
 if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
 </body></html>
